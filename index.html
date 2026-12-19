@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102f35">
+<title>MediSense — Clinical Triage Workspace</title>
+<style>
+:root{
+ --ink:#17343a;--muted:#71858a;--navy:#102f35;--navy2:#19434a;
+ --teal:#167b78;--teal2:#20a39a;--mint:#e8f5f1;--mint2:#f3faf7;
+ --paper:#f4f7f6;--white:#fff;--line:#e5ece9;--soft:#f8fbfa;
+ --red:#c84d52;--redbg:#fff0ef;--amber:#b87919;--amberbg:#fff6e6;
+ --green:#218263;--greenbg:#eaf7f0;--shadow:0 12px 34px rgba(20,55,58,.07);
+ --radius:18px
+}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.sidebar{background:linear-gradient(165deg,var(--navy),#143d43 68%,#195052);color:#e9f4f1;padding:25px 17px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 9px 17px;border-bottom:1px solid #ffffff1c}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#75d6c0,#1c9c91);display:grid;place-items:center;color:#103b3c;font-size:24px;font-weight:800;box-shadow:0 8px 18px #061f2638}
+.brand-name{font-size:18px;font-weight:750;letter-spacing:-.5px}.brand-sub{font-size:10px;color:#a9c5c1;letter-spacing:1.7px;text-transform:uppercase;margin-top:1px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#86aaa5;padding:0 12px 8px}
+.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#c1d6d2;text-align:left;padding:11px 12px;border-radius:11px;display:flex;align-items:center;gap:12px;font-weight:550;transition:.18s}
+.nav button:hover{background:#ffffff12;color:white}.nav button.active{background:#ffffff1c;color:#fff;box-shadow:inset 3px 0 #70d4bd}
+.nav-ico{width:20px;text-align:center;font-size:16px;opacity:.95}
+.side-bottom{margin-top:auto}.privacy{border:1px solid #ffffff20;background:#ffffff0c;padding:14px;border-radius:14px;color:#b9d2cd;font-size:11px}
+.privacy strong{display:block;color:#e9f5f2;font-size:12px;margin-bottom:4px}.version{color:#7fa29d;font-size:10px;margin:14px 10px 0}
+.main{min-width:0}.topbar{height:76px;background:#ffffffd9;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 36px;position:sticky;top:0;z-index:5}
+.crumb{font-size:12px;color:var(--muted)}.crumb b{color:var(--ink);font-weight:650}.top-actions{display:flex;align-items:center;gap:12px}
+.status{display:flex;align-items:center;gap:7px;color:#52706d;font-size:11px;background:var(--mint2);border:1px solid #dceee7;padding:7px 11px;border-radius:30px}
+.dot{width:7px;height:7px;border-radius:50%;background:#39a77c;box-shadow:0 0 0 3px #39a77c20}
+.lang{border:1px solid var(--line);background:white;color:var(--ink);padding:8px 12px;border-radius:10px;font-size:12px;font-weight:650}
+.avatar{width:34px;height:34px;border-radius:50%;background:#dcefe9;color:#22665c;display:grid;place-items:center;font-weight:750;font-size:12px}
+.content{max-width:1440px;margin:auto;padding:31px 36px 48px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:25px}
+.eyebrow{color:var(--teal);text-transform:uppercase;letter-spacing:1.6px;font-size:10px;font-weight:750;margin-bottom:7px}
+h1{font-size:27px;letter-spacing:-.8px;margin:0;font-weight:760;color:#17383d} .subtitle{color:var(--muted);margin:6px 0 0;font-size:13px}
+.primary{border:0;background:var(--teal);color:white;border-radius:11px;padding:11px 16px;font-weight:680;box-shadow:0 5px 12px #167b7824;transition:.2s}
+.primary:hover{background:#116a68;transform:translateY(-1px)}.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 14px;font-weight:650}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:19px}
+.stat{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:18px 19px;box-shadow:0 3px 12px #163d3d05}
+.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:650}
+.stat-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:15px;background:var(--mint)}
+.stat-num{font-size:29px;font-weight:760;letter-spacing:-1px;margin-top:10px;color:#183a3e}
+.stat-foot{font-size:10px;color:#91a19f;margin-top:2px}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr);gap:17px}
+.panel{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 3px 12px #163d3d05;min-width:0}
+.panel-head{padding:19px 21px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel-title{font-weight:730;font-size:14px}.panel-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.panel-body{padding:0 21px 20px}
+.chart-area{height:185px;display:flex;align-items:flex-end;gap:18px;padding:18px 12px 0;border-bottom:1px solid var(--line);position:relative}
+.chart-col{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
+.bar-stack{height:140px;width:min(48px,70%);display:flex;flex-direction:column;justify-content:flex-end;gap:3px}
+.bar{width:100%;border-radius:6px 6px 3px 3px;min-height:3px;transition:height .25s}
+.bar.red{background:#d96d6d}.bar.yellow{background:#e7b45a}.bar.green{background:#55ad8a}
+.chart-label{font-size:10px;color:var(--muted)}
+.legend{display:flex;gap:15px;margin-top:13px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px}.legend i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.activity{display:grid;gap:0}.activity-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #edf1ef}.activity-row:last-child{border:0}
+.patient-mark{width:34px;height:34px;border-radius:11px;background:#edf5f2;color:#42756b;display:grid;place-items:center;font-weight:750;font-size:11px;flex:none}
+.activity-info{min-width:0;flex:1}.activity-info strong{font-size:12px;display:block}.activity-info small{color:var(--muted);font-size:10px}
+.pill{font-size:9px;font-weight:800;letter-spacing:.5px;padding:5px 8px;border-radius:20px;text-transform:uppercase;white-space:nowrap}
+.pill.RED{background:var(--redbg);color:var(--red)}.pill.YELLOW{background:var(--amberbg);color:var(--amber)}.pill.GREEN{background:var(--greenbg);color:var(--green)}
+.notice{margin-top:17px;border:1px solid #f0e2c8;background:#fffaf0;border-radius:13px;padding:12px 15px;color:#7f6539;font-size:10px;display:flex;gap:10px;align-items:flex-start}
+.notice b{color:#75551d}
+.view{display:none}.view.active{display:block}
+.form-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(250px,.7fr);gap:17px;align-items:start}
+.form-panel{padding:22px}.section-kicker{font-size:10px;text-transform:uppercase;letter-spacing:1.3px;color:var(--teal);font-weight:800;margin:2px 0 13px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:21px}
+.field.full{grid-column:1/-1}.field label{display:block;font-size:11px;font-weight:700;color:#466064;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #dfe8e4;border-radius:10px;padding:11px 12px;background:#fbfdfc;color:var(--ink);outline:none;transition:.15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#55aaa0;box-shadow:0 0 0 3px #2a9d8f16;background:white}
+.field textarea{resize:vertical;min-height:86px}.hint{font-size:10px;color:#8a9b98;margin-top:5px}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;padding-top:17px;border-top:1px solid var(--line)}
+.guide-card{background:linear-gradient(155deg,#173e43,#205b59);color:white;padding:21px;border-radius:var(--radius);box-shadow:var(--shadow)}
+.guide-card h3{margin:0 0 7px;font-size:15px}.guide-card p{margin:0;color:#c0d9d2;font-size:11px}
+.guide-rule{border-top:1px solid #ffffff20;margin-top:17px;padding-top:14px;display:flex;gap:10px;font-size:11px;color:#d5e7e2}
+.guide-num{width:22px;height:22px;border-radius:7px;background:#ffffff1c;display:grid;place-items:center;flex:none;font-size:10px}
+.result-card{margin-top:17px;padding:21px;border-radius:var(--radius);border:1px solid var(--line);background:white}
+.result-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.result-level{font-size:23px;font-weight:800;letter-spacing:-.5px}.result-card.RED{border-left:5px solid var(--red)}.result-card.YELLOW{border-left:5px solid #e2ad4d}.result-card.GREEN{border-left:5px solid var(--green)}
+.result-card.RED .result-level{color:var(--red)}.result-card.YELLOW .result-level{color:var(--amber)}.result-card.GREEN .result-level{color:var(--green)}
+.result-text{font-size:12px;color:#627775;margin-top:5px}.result-block{margin-top:17px;padding-top:14px;border-top:1px solid var(--line)}
+.result-block h4{font-size:11px;margin:0 0 7px}.result-block p,.result-block li{font-size:11px;color:#617572}
+.result-block ul{padding-left:17px;margin:6px 0}.danger{background:var(--redbg);color:#a63f45;border:1px solid #f4d6d4;padding:11px 13px;border-radius:10px;font-size:11px;margin-top:13px;font-weight:650}
+.table-wrap{overflow:auto}.data-table{width:100%;border-collapse:collapse;min-width:570px}.data-table th{text-align:left;color:#879895;font-size:10px;text-transform:uppercase;letter-spacing:.8px;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:750}.data-table td{padding:14px;border-bottom:1px solid #edf1ef;font-size:11px}.data-table tr:last-child td{border:0}
+.search{border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:210px;outline:none}
+.empty{padding:36px 15px;text-align:center;color:var(--muted);font-size:12px}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.metric{padding:20px;border:1px solid var(--line);border-radius:15px;background:white}.metric strong{display:block;font-size:25px}.metric span{font-size:11px;color:var(--muted)}
+.footer{font-size:10px;color:#8da09c;text-align:center;margin-top:24px}
+.toast{position:fixed;bottom:22px;right:22px;background:#173e43;color:white;padding:12px 17px;border-radius:11px;box-shadow:var(--shadow);font-size:12px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:20}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:980px){.shell{grid-template-columns:210px 1fr}.content{padding:25px 22px}.topbar{padding:0 22px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.shell{display:block}.sidebar{padding:12px 13px;gap:10px}.brand{padding:0 5px 10px;border:0}.logo{width:35px;height:35px}.brand-name{font-size:16px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow:auto;gap:4px}.nav button{white-space:nowrap;padding:8px 10px;font-size:11px}.nav-ico{display:none}.topbar{height:55px;padding:0 15px}.status{display:none}.content{padding:22px 14px 35px}.page-head{align-items:flex-start;flex-direction:column}.page-head .primary{width:100%}h1{font-size:24px}.stats{gap:9px}.stat{padding:14px}.stat-num{font-size:25px}.dashboard-grid,.form-layout{grid-template-columns:1fr}.fields{gap:11px}.form-panel{padding:16px}.chart-area{gap:8px}.panel-head{padding:16px}.panel-body{padding:0 15px 16px}.metric-grid{grid-template-columns:1fr 1fr}.search{width:150px}}
+@media(max-width:390px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{grid-template-columns:1fr 1fr}.top-actions{gap:7px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">✚</div><div><div class="brand-name">MediSense</div><div class="brand-sub">Care intelligence</div></div></div>
+ <div><div class="nav-label">Workspace</div><nav class="nav">
+  <button class="active" data-view="dashboard"><span class="nav-ico">▦</span>Overview</button>
+  <button data-view="assessment"><span class="nav-ico">＋</span>New assessment</button>
+  <button data-view="patients"><span class="nav-ico">♙</span>Patient records</button>
+  <button data-view="insights"><span class="nav-ico">▥</span>Insights</button>
+ </nav></div>
+ <div class="side-bottom"><div class="privacy"><strong>◈ Privacy-first workspace</strong>Demo records stay in this browser. No patient names are required.</div><div class="version">MEDISENSE • STUDENT PROTOTYPE 1.2</div></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div class="crumb">Workspace <span style="color:#b3c2bf"> / </span><b id="crumb">Overview</b></div><div class="top-actions"><div class="status"><i class="dot"></i> Local demo mode</div><button class="lang" id="langBtn">اردو</button><div class="avatar">MS</div></div></header>
+ <div class="content">
+  <section class="view active" id="dashboard">
+   <div class="page-head"><div><div class="eyebrow">Clinical workspace</div><h1>Good day. Here's your overview.</h1><p class="subtitle">A clear snapshot of assessments recorded in this demo workspace.</p></div><button class="primary" onclick="showView('assessment')">＋ Start assessment</button></div>
+   <div class="stats">
+    <div class="stat"><div class="stat-top">Total assessments <span class="stat-icon">▤</span></div><div class="stat-num" id="totalCount">0</div><div class="stat-foot">Saved in this browser</div></div>
+    <div class="stat"><div class="stat-top">Urgent attention <span class="stat-icon" style="background:var(--redbg)">!</span></div><div class="stat-num" id="redCount">0</div><div class="stat-foot">Red triage category</div></div>
+    <div class="stat"><div class="stat-top">Needs review <span class="stat-icon" style="background:var(--amberbg)">◷</span></div><div class="stat-num" id="yellowCount">0</div><div class="stat-foot">Yellow triage category</div></div>
+    <div class="stat"><div class="stat-top">Lower concern <span class="stat-icon" style="background:var(--greenbg)">✓</span></div><div class="stat-num" id="greenCount">0</div><div class="stat-foot">Green triage category</div></div>
+   </div>
+   <div class="dashboard-grid">
+    <div class="panel"><div class="panel-head"><div><div class="panel-title">Triage distribution</div><div class="panel-sub">Assessment categories across saved records</div></div><span style="font-size:10px;color:var(--muted)">All records</span></div><div class="panel-body"><div class="chart-area" id="chart"></div><div class="legend"><span><i style="background:#d96d6d"></i>Urgent</span><span><i style="background:#e7b45a"></i>Review</span><span><i style="background:#55ad8a"></i>Lower concern</span></div></div></div>
+    <div class="panel"><div class="panel-head"><div><div class="panel-title">Recent assessments</div><div class="panel-sub">Latest activity in this workspace</div></div><button class="secondary" style="font-size:10px;padding:7px 9px" onclick="showView('patients')">View all</button></div><div class="panel-body"><div class="activity" id="recent"></div></div></div>
+   </div>
+   <div class="notice"><span>ⓘ</span><div><b>Clinical safety notice.</b> MediSense is an educational decision-support prototype, not a diagnosis or medical device. It has not been clinically validated. Do not use its output to make real patient-care decisions; follow approved local protocols and seek qualified clinical assessment.</div></div>
+  </section>
+
+  <section class="view" id="assessment">
+   <div class="page-head"><div><div class="eyebrow">Patient intake</div><h1>New patient assessment</h1><p class="subtitle">Capture essential observations in a simple, structured workflow.</p></div></div>
+   <div class="form-layout">
+    <div class="panel form-panel">
+     <form id="patientForm">
+      <div class="section-kicker">01 / Patient profile</div>
+      <div class="fields">
+       <div class="field"><label for="age">Age (years) *</label><input id="age" type="number" min="0" max="120" placeholder="e.g. 28" required><div class="hint">For infants, enter age in years (e.g. 0.5).</div></div>
+       <div class="field"><label for="gender">Sex</label><select id="gender"><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select></div>
+       <div class="field full"><label for="symptoms">Reported symptoms *</label><textarea id="symptoms" placeholder="Describe symptoms, onset and duration..." required></textarea></div>
+       <div class="field"><label for="history">Relevant history</label><input id="history" placeholder="e.g. asthma, allergies, none known"></div>
+       <div class="field"><label for="duration">Symptom duration</label><select id="duration"><option value="">Select duration</option><option>Less than 24 hours</option><option>1–3 days</option><option>4–7 days</option><option>More than 1 week</option></select></div>
+      </div>
+      <div class="section-kicker">02 / Vital observations</div>
+      <div class="fields">
+       <div class="field"><label for="temp">Temperature (°C)</label><input id="temp" type="number" min="30" max="45" step=".1" placeholder="e.g. 37.2"></div>
+       <div class="field"><label for="pulse">Pulse (bpm)</label><input id="pulse" type="number" min="20" max="250" placeholder="e.g. 82"></div>
+       <div class="field"><label for="spo2">SpO₂ (%)</label><input id="spo2" type="number" min="50" max="100" placeholder="e.g. 98"></div>
+       <div class="field"><label for="rr">Respiratory rate (breaths/min)</label><input id="rr" type="number" min="1" max="100" placeholder="e.g. 18"></div>
+      </div>
+      <div class="form-actions"><button type="reset" class="secondary">Clear form</button><button class="primary" type="submit">Generate assessment →</button></div>
+     </form>
+     <div id="result"></div>
+    </div>
+    <aside>
+     <div class="guide-card"><div style="font-size:22px;margin-bottom:12px">✧</div><h3>Designed for a clearer first look.</h3><p>Organise patient-reported symptoms and vital observations into a structured summary for review.</p>
+      <div class="guide-rule"><span class="guide-num">1</span><span><b>Record</b><br>Enter the available observations. Leave unknown values blank.</span></div>
+      <div class="guide-rule"><span class="guide-num">2</span><span><b>Review</b><br>Check any highlighted values and danger-sign prompts.</span></div>
+      <div class="guide-rule"><span class="guide-num">3</span><span><b>Escalate appropriately</b><br>Use qualified clinical judgement and local protocols.</span></div>
+     </div>
+     <div class="notice"><span>⚑</span><div><b>Important:</b> A normal reading does not rule out serious illness. If someone appears severely unwell, seek urgent medical help regardless of this tool.</div></div>
+    </aside>
+   </div>
+  </section>
+
+  <section class="view" id="patients">
+   <div class="page-head"><div><div class="eyebrow">Workspace records</div><h1>Patient records</h1><p class="subtitle">Browse synthetic or locally saved demo assessments.</p></div><button class="primary" onclick="showView('assessment')">＋ New assessment</button></div>
+   <div class="panel"><div class="panel-head"><div><div class="panel-title">Assessment history</div><div class="panel-sub">Stored locally on this device only</div></div><input id="search" class="search" placeholder="Search records..."></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Record</th><th>Age</th><th>Recorded</th><th>Summary</th><th>Category</th></tr></thead><tbody id="records"></tbody></table></div></div>
+  </section>
+
+  <section class="view" id="insights">
+   <div class="page-head"><div><div class="eyebrow">Workspace analytics</div><h1>Insights & activity</h1><p class="subtitle">A simple summary of the records in this browser.</p></div></div>
+   <div class="metric-grid"><div class="metric"><strong id="iTotal">0</strong><span>Total saved assessments</span></div><div class="metric"><strong id="iRed">0</strong><span>Urgent category</span></div><div class="metric"><strong id="iYellow">0</strong><span>Review category</span></div></div>
+   <div class="panel" style="margin-top:17px"><div class="panel-head"><div><div class="panel-title">Triage overview</div><div class="panel-sub">Counts are based only on local demo records.</div></div></div><div class="panel-body"><div id="insightBars"></div></div></div>
+   <div class="notice"><span>ⓘ</span><div>These charts describe saved prototype data only. They are not epidemiological statistics, clinical performance metrics, or evidence of diagnostic accuracy.</div></div>
+  </section>
+  <div class="footer">MediSense prototype • Privacy-conscious local demo • Not for clinical use</div>
+ </div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let cases=JSON.parse(localStorage.getItem('medisense_cases_v2')||'[]');
+let lastResult=null;
+function save(){localStorage.setItem('medisense_cases_v2',JSON.stringify(cases));renderAll()}
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));const names={dashboard:'Overview',assessment:'New assessment',patients:'Patient records',insights:'Insights'};$('crumb').textContent=names[id];window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+function assess(d){
+ const red=[],yellow=[],notes=[];
+ const age=Number(d.age),child=age<12;
+ const temp=d.temp===''?null:Number(d.temp),pulse=d.pulse===''?null:Number(d.pulse),spo2=d.spo2===''?null:Number(d.spo2),rr=d.rr===''?null:Number(d.rr);
+ // Educational demonstration rules only; thresholds are not a validated age-specific pathway.
+ if(spo2!==null&&spo2<90)red.push('Very low oxygen saturation entered (SpO₂ below 90%).');
+ else if(spo2!==null&&spo2<92)yellow.push('Low oxygen saturation entered (SpO₂ below 92%); prompt clinical review.');
+ if(temp!==null&&(temp<35||temp>=40))red.push('Temperature is in an extreme range; urgent clinical assessment is appropriate.');
+ else if(temp!==null&&(temp<36||temp>=38))yellow.push('Temperature is outside the usual adult reference range; interpret in clinical context.');
+ if(!child){
+  if(pulse!==null&&(pulse<50||pulse>130))red.push('Pulse is in a potentially concerning adult range.');
+  else if(pulse!==null&&(pulse<60||pulse>110))yellow.push('Pulse is outside the usual adult resting range.');
+  if(rr!==null&&(rr<8||rr>30))red.push('Respiratory rate is in a potentially concerning adult range.');
+  else if(rr!==null&&(rr<10||rr>24))yellow.push('Respiratory rate is outside the usual adult resting range.');
+ }else{
+  if(pulse!==null||rr!==null)notes.push('Paediatric pulse and respiratory-rate interpretation requires exact age-specific clinical charts; this demo does not classify these values.');
+ }
+ if(child)notes.push('Child pathway is incomplete: adult thresholds are not applied, and a qualified clinician must assess the child using approved age-specific guidance.');
+ const s=d.symptoms.toLowerCase();
+ if(/blue lips|bluish lips|not breathing|unconscious|seizure|convulsion|severe difficulty breathing|cannot breathe|confusion|fainting/.test(s))red.push('A possible danger-sign phrase was entered in the symptom description. Immediate in-person assessment may be required.');
+ if(/chest pain|shortness of breath|difficulty breathing|blood in vomit|blood in stool|severe pain|persistent vomiting/.test(s))yellow.push('A symptom phrase requiring prompt clinical assessment was detected.');
+ let level=red.length?'RED':yellow.length?'YELLOW':'GREEN';
+ let likely=[];
+ if(/cough|sore throat|runny nose|breath|fever/.test(s))likely.push('Respiratory or febrile symptom pattern');
+ if(/vomit|diarrhea|diarrhoea|stomach|abdominal|nausea/.test(s))likely.push('Gastrointestinal symptom pattern');
+ if(/rash|itch|skin/.test(s))likely.push('Skin-related symptom pattern');
+ if(/headache|body ache|fatigue|weakness/.test(s))likely.push('General or pain-related symptom pattern');
+ if(!likely.length)likely.push('Undetermined symptom pattern');
+ return {level,red,yellow,notes,likely,advice:level==='RED'?'Seek immediate in-person clinical assessment or emergency services according to local protocol.':level==='YELLOW'?'Arrange prompt review by a qualified healthcare professional; reassess if symptoms worsen.':'No demo danger flag detected. Continue appropriate observation and follow local clinical guidance.'};
+}
+function renderResult(c){
+ const r=c.result;const el=$('result');
+ el.innerHTML=`<div class="result-card ${r.level}"><div class="result-head"><div><div class="eyebrow">Decision-support summary</div><div class="result-level">${r.level==='RED'?'Urgent attention':r.level==='YELLOW'?'Clinical review':'No demo flag detected'}</div><div class="result-text">${r.level} category · Educational rule-based output</div></div><span class="pill ${r.level}">${r.level}</span></div>
+ <div class="${r.red.length?'danger':''}" style="${r.red.length?'':'display:none'}">${r.red.map(x=>'⚠ '+x).join('<br>')}</div>
+ <div class="result-block"><h4>Suggested next step</h4><p>${r.advice}</p></div>
+ <div class="result-block"><h4>Potential symptom patterns — not diagnoses</h4><ul>${r.likely.map(x=>'<li>'+x+'</li>').join('')}</ul></div>
+ ${r.yellow.length?`<div class="result-block"><h4>Review prompts</h4><ul>${r.yellow.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`:''}
+ ${r.notes.length?`<div class="result-block"><h4>Interpretation limitations</h4><ul>${r.notes.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`:''}
+ <div class="form-actions" style="padding-bottom:0"><button class="secondary" onclick="printReferral('${c.id}')">Print handover summary</button></div>
+ <div class="hint" style="margin-top:12px">This output is not a diagnosis, does not replace clinical judgement, and must not guide real patient care.</div></div>`;
+}
+$('patientForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const d={age:$('age').value,gender:$('gender').value,symptoms:$('symptoms').value.trim(),history:$('history').value.trim(),duration:$('duration').value,temp:$('temp').value,pulse:$('pulse').value,spo2:$('spo2').value,rr:$('rr').value};
+ if(!d.symptoms||d.age==='')return;
+ const c={id:'MS-'+Date.now().toString().slice(-7),date:new Date().toISOString(),...d,result:assess(d)};
+ cases.unshift(c);save();lastResult=c;renderResult(c);showToast('Assessment saved on this device');
+});
+function renderAll(){
+ const count=l=>cases.filter(c=>c.result.level===l).length;
+ $('totalCount').textContent=cases.length;$('redCount').textContent=count('RED');$('yellowCount').textContent=count('YELLOW');$('greenCount').textContent=count('GREEN');
+ $('iTotal').textContent=cases.length;$('iRed').textContent=count('RED');$('iYellow').textContent=count('YELLOW');
+ const max=Math.max(1,...cases.map(c=>1));
+ const vals=[{label:'Urgent',n:count('RED'),cls:'red'},{label:'Review',n:count('YELLOW'),cls:'yellow'},{label:'Lower concern',n:count('GREEN'),cls:'green'}];
+ $('chart').innerHTML=vals.map(v=>`<div class="chart-col"><div class="bar-stack"><div class="bar ${v.cls}" style="height:${Math.max(v.n?5:0,(v.n/Math.max(1,cases.length))*130)}px"></div></div><div class="chart-label">${v.label}</div><b style="font-size:11px">${v.n}</b></div>`).join('');
+ $('insightBars').innerHTML=vals.map(v=>`<div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px"><b>${v.label}</b><span>${v.n}</span></div><div style="height:8px;background:#edf3f0;border-radius:10px;overflow:hidden"><div style="height:100%;width:${cases.length?v.n/cases.length*100:0}%;background:${v.cls==='red'?'#d96d6d':v.cls==='yellow'?'#e7b45a':'#55ad8a'};border-radius:10px"></div></div></div>`).join('');
+ $('recent').innerHTML=cases.slice(0,5).map(c=>`<div class="activity-row"><div class="patient-mark">${c.age}</div><div class="activity-info"><strong>${c.id}</strong><small>${new Date(c.date).toLocaleString()}</small></div><span class="pill ${c.result.level}">${c.result.level}</span></div>`).join('')||'<div class="empty">No assessments yet.<br>Start a new assessment to see activity here.</div>';
+ renderRecords();
+}
+function renderRecords(){
+ const q=($('search')?.value||'').toLowerCase();
+ const rows=cases.filter(c=>(c.id+' '+c.symptoms+' '+c.age).toLowerCase().includes(q));
+ $('records').innerHTML=rows.map(c=>`<tr><td><b>${c.id}</b></td><td>${c.age} yrs</td><td>${new Date(c.date).toLocaleDateString()}</td><td>${c.symptoms.slice(0,45)}${c.symptoms.length>45?'…':''}</td><td><span class="pill ${c.result.level}">${c.result.level}</span></td></tr>`).join('')||'<tr><td colspan="5"><div class="empty">No matching records found.</div></td></tr>';
+}
+$('search').addEventListener('input',renderRecords);
+function printReferral(id){
+ const c=cases.find(x=>x.id===id);if(!c)return;const r=c.result;
+ const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print the summary');return}
+ w.document.write(`<html><head><title>MediSense handover ${c.id}</title><style>body{font:14px Arial;padding:35px;color:#18383b;max-width:760px;margin:auto}h1{font-size:24px}h2{font-size:15px;margin-top:24px}p,li{line-height:1.6}.tag{font-weight:bold;color:${r.level==='RED'?'#b33':r.level==='YELLOW'?'#a70':'#187652'}}.note{margin-top:30px;border-top:1px solid #ddd;padding-top:12px;font-size:11px;color:#666}</style></head><body><h1>MediSense — Clinical handover summary</h1><p><b>Record:</b> ${c.id} &nbsp; <b>Date:</b> ${new Date(c.date).toLocaleString()}</p><p><b>Age:</b> ${c.age} years &nbsp; <b>Sex:</b> ${c.gender||'Not stated'}</p><h2>Reported symptoms</h2><p>${c.symptoms}</p><p><b>Relevant history:</b> ${c.history||'Not recorded'}</p><p><b>Duration:</b> ${c.duration||'Not recorded'}</p><h2>Observations</h2><p>Temperature: ${c.temp||'Not recorded'} °C · Pulse: ${c.pulse||'Not recorded'} bpm · SpO₂: ${c.spo2||'Not recorded'}% · Respiratory rate: ${c.rr||'Not recorded'}</p><h2>Prototype output</h2><p class="tag">${r.level} — ${r.advice}</p><ul>${[...r.red,...r.yellow,...r.notes].map(x=>'<li>'+x+'</li>').join('')}</ul><h2>Potential symptom patterns (not diagnoses)</h2><ul>${r.likely.map(x=>'<li>'+x+'</li>').join('')}</ul><div class="note">Educational prototype only. Not clinically validated and not intended for diagnosis, treatment, or real patient triage. Verify all information and follow approved local clinical protocols.</div><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+}
+$('langBtn').addEventListener('click',()=>{showToast('اردو interface translation is being prepared for the next release.')});
+renderAll();
+</script>
+</body></html>
